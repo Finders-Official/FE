@@ -1,7 +1,12 @@
-import { AppleButton, KakaoButton } from "@/components/auth";
+import {
+  AppleButton,
+  KakaoButton,
+  RecentLoginDialog,
+  ReviewLoginDialog,
+} from "@/components/auth";
 import { CTA_Button, Press } from "@/components/common";
 import { Link, useNavigate, useSearchParams } from "react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { buildKakaoAuthorizeUrl } from "@/utils/auth/kakaoOauth";
 import { useAppleLogin, useLoginIntroUi } from "@/hooks/auth/login";
 import { useAuthStore } from "@/store/useAuth.store";
@@ -9,6 +14,11 @@ import { Capacitor3KakaoLogin } from "capacitor3-kakao-login";
 import { isNativeApp } from "@/utils/auth/envUtils";
 import { isAndroidApp } from "@/utils/platform";
 import { oauth } from "@/apis/auth";
+import {
+  getRecentLoginProvider,
+  setPendingSignupProvider,
+  setRecentLoginProvider,
+} from "@/utils/auth/recentLoginProvider";
 import { tokenStorage } from "@/utils/tokenStorage";
 import { consumeRedirectAfterLogin } from "../demoDay/redirectAfterLogin";
 import { SplashScreen } from "@capacitor/splash-screen"; // 앱 초기 스플래시 제어용
@@ -30,9 +40,32 @@ export function LoginPage() {
   const nonce = sp.get("nonce");
   const navigate = useNavigate();
 
+  // 스토어 심사용 로그인 진입점 — 로고를 2초 누르면 열린다.
+  const [isReviewLoginOpen, setIsReviewLoginOpen] = useState(false);
+  const reviewPressTimerRef = useRef<number | null>(null);
+
+  const cancelReviewLoginPress = () => {
+    if (reviewPressTimerRef.current === null) return;
+    window.clearTimeout(reviewPressTimerRef.current);
+    reviewPressTimerRef.current = null;
+  };
+
+  const startReviewLoginPress = () => {
+    cancelReviewLoginPress();
+    reviewPressTimerRef.current = window.setTimeout(() => {
+      reviewPressTimerRef.current = null;
+      setIsReviewLoginOpen(true);
+    }, 2000);
+  };
+
+  useEffect(() => cancelReviewLoginPress, []);
+
   // 자동 로그인(토큰 유무) 상태 관리
   const [authCheckStatus, setAuthCheckStatus] =
     useState<AuthCheckStatus>("pending");
+
+  // 최근에 로그인했던 SNS (버튼 위 안내용)
+  const [recentLoginProvider] = useState(() => getRecentLoginProvider());
 
   // 앱 실행 시 네이티브 스플래시 숨김 & 백그라운드 토큰 검사
   useEffect(() => {
@@ -156,12 +189,15 @@ export function LoginPage() {
         const data = response.data;
 
         if ("isNewMember" in data && data.isNewMember === true) {
+          setPendingSignupProvider("KAKAO");
           await tokenStorage.setTokens({
             accessToken: null,
             signupToken: data.signupToken,
           });
           navigate("/auth/onboarding", { replace: true });
         } else if ("member" in data) {
+          // 가입이 끝난 계정만 "최근 로그인"으로 기록 (신규 회원은 아직 계정이 없음)
+          setRecentLoginProvider("KAKAO");
           await tokenStorage.setTokens({
             accessToken: data.accessToken,
             signupToken: null,
@@ -195,10 +231,18 @@ export function LoginPage() {
       <header
         className={`mt-60 flex flex-col items-center text-center ${ui.headerAnim}`}
       >
+        {/* 로고 롱프레스는 스토어 심사용 로그인 진입점이다. 심사관은 카카오 계정을 만들 수 없고
+            애플 로그인은 항상 신규 가입(휴대폰 인증) 플로우를 타서 소셜만으로는 진입할 수 없다. */}
         <img
           src="/MainLogo.svg"
           alt="Main Logo"
-          className="h-28 w-42 sm:h-32 sm:w-46"
+          className="h-28 w-42 select-none sm:h-32 sm:w-46"
+          draggable={false}
+          onPointerDown={startReviewLoginPress}
+          onPointerUp={cancelReviewLoginPress}
+          onPointerLeave={cancelReviewLoginPress}
+          onPointerCancel={cancelReviewLoginPress}
+          onContextMenu={(e) => e.preventDefault()}
         />
 
         <div key={ui.headerKey}>
@@ -240,7 +284,7 @@ export function LoginPage() {
           >
             <CTA_Button
               text="홈으로"
-              link="/mainpage"
+              onClick={() => navigate("/mainpage", { replace: true })}
               color="orange"
               size="compact"
             />
@@ -259,9 +303,29 @@ export function LoginPage() {
             key={ui.footerKey}
             className={`mx-auto max-w-sm ${ui.footerAnim}`}
           >
-            <div className="flex flex-col gap-2">
-              {!isAndroidApp() && (
-                <AppleButton onClick={apple.login} disabled={apple.isPending} />
+            <div className="flex flex-col gap-4">
+              {recentLoginProvider === "APPLE" && !isAndroidApp() && (
+                <RecentLoginDialog />
+              )}
+              <div
+                className={
+                  recentLoginProvider === "KAKAO" && !isAndroidApp()
+                    ? "relative"
+                    : undefined
+                }
+              >
+                {!isAndroidApp() && (
+                  <AppleButton
+                    onClick={apple.login}
+                    disabled={apple.isPending}
+                  />
+                )}
+                {recentLoginProvider === "KAKAO" && !isAndroidApp() && (
+                  <RecentLoginDialog className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2" />
+                )}
+              </div>
+              {recentLoginProvider === "KAKAO" && isAndroidApp() && (
+                <RecentLoginDialog />
               )}
               <KakaoButton onClick={handleKakaoLogin} />
             </div>
@@ -276,6 +340,16 @@ export function LoginPage() {
           </section>
         ) : null}
       </footer>
+
+      <ReviewLoginDialog
+        open={isReviewLoginOpen}
+        onClose={() => setIsReviewLoginOpen(false)}
+        onSuccess={() => {
+          setIsReviewLoginOpen(false);
+          const redirect = consumeRedirectAfterLogin();
+          navigate(redirect ?? "/mainpage", { replace: true });
+        }}
+      />
     </main>
   );
 }
