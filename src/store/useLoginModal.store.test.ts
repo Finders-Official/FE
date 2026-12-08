@@ -24,23 +24,24 @@ describe("useLoginModalStore", () => {
     expect(trackMock).toHaveBeenCalledWith("signup_prompt_viewed", TRIGGER);
   });
 
-  it("트리거 정보 없이 열면 속성 없이 기록한다", () => {
+  it("트리거 정보 없이 열면 모달만 열고 기록하지 않는다", () => {
     useLoginModalStore.getState().openLoginModal();
 
-    expect(trackMock).toHaveBeenCalledWith("signup_prompt_viewed", {});
+    expect(useLoginModalStore.getState().isOpen).toBe(true);
+    expect(trackMock).not.toHaveBeenCalled();
   });
 
   it("이미 열려 있으면 다시 기록하지 않는다", () => {
-    useLoginModalStore.getState().openLoginModal();
-    useLoginModalStore.getState().openLoginModal();
+    useLoginModalStore.getState().openLoginModal(undefined, TRIGGER);
+    useLoginModalStore.getState().openLoginModal(undefined, TRIGGER);
 
     expect(trackMock).toHaveBeenCalledOnce();
   });
 
   it("닫았다가 다시 열면 다시 기록한다", () => {
-    useLoginModalStore.getState().openLoginModal();
+    useLoginModalStore.getState().openLoginModal(undefined, TRIGGER);
     useLoginModalStore.getState().closeLoginModal();
-    useLoginModalStore.getState().openLoginModal();
+    useLoginModalStore.getState().openLoginModal(undefined, TRIGGER);
 
     expect(trackMock).toHaveBeenCalledTimes(2);
   });
