@@ -24,9 +24,19 @@ export type SignupPromptTrigger = {
   trigger_content_name?: string;
 };
 
+export type SignupSource = "initial_screen" | "signup_prompt";
+
+// 명세의 trigger_content_id는 PM 확인 전까지 보내지 않는다
+export type SignUpCompletedProps = {
+  signup_source: SignupSource;
+  trigger_section?: SignupPromptTriggerSection;
+  trigger_element?: SignupPromptTriggerElement;
+};
+
 // 속성이 없는 이벤트는 undefined
 export type AnalyticsEventMap = {
   app_first_open: undefined;
   guest_browse_clicked: undefined;
   signup_prompt_viewed: SignupPromptTrigger;
+  sign_up_completed: SignUpCompletedProps;
 };

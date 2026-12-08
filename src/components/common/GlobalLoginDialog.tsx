@@ -1,12 +1,20 @@
 import { useNavigate } from "react-router";
 import { DialogBox } from "./DialogBox";
 import { useLoginModalStore } from "@/store/useLoginModal.store";
+import {
+  clearPendingSignupPrompt,
+  savePendingSignupPrompt,
+} from "@/lib/analytics/pendingSignupPrompt";
 
 export default function GlobalLoginDialog() {
   const navigate = useNavigate();
-  const { isOpen, closeLoginModal, onConfirm } = useLoginModalStore();
+  const { isOpen, closeLoginModal, onConfirm, trigger } = useLoginModalStore();
 
   const handleConfirm = () => {
+    // 이 모달을 거쳐 가입하면 sign_up_completed에 위치를 함께 싣는다
+    if (trigger) savePendingSignupPrompt(trigger);
+    else clearPendingSignupPrompt();
+
     closeLoginModal();
     if (onConfirm) {
       onConfirm();

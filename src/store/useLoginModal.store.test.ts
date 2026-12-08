@@ -31,6 +31,14 @@ describe("useLoginModalStore", () => {
     expect(trackMock).not.toHaveBeenCalled();
   });
 
+  it("모달을 띄운 위치를 열려 있는 동안 보관하고 닫으면 비운다", () => {
+    useLoginModalStore.getState().openLoginModal(undefined, TRIGGER);
+    expect(useLoginModalStore.getState().trigger).toEqual(TRIGGER);
+
+    useLoginModalStore.getState().closeLoginModal();
+    expect(useLoginModalStore.getState().trigger).toBeNull();
+  });
+
   it("이미 열려 있으면 다시 기록하지 않는다", () => {
     useLoginModalStore.getState().openLoginModal(undefined, TRIGGER);
     useLoginModalStore.getState().openLoginModal(undefined, TRIGGER);

@@ -95,6 +95,19 @@ describe("initAnalytics", () => {
     expect(provider.identify).toHaveBeenCalledWith(MEMBER.memberId);
   });
 
+  it("로그인하면 보관 중이던 가입 유도 정보를 지운다", async () => {
+    sessionStorage.setItem(
+      "finders:pendingSignupPrompt",
+      JSON.stringify({ trigger_section: "film_news" }),
+    );
+    const { initAnalytics, useAuthStore } = await load();
+    initAnalytics();
+
+    useAuthStore.getState().setUser(MEMBER);
+
+    expect(sessionStorage.getItem("finders:pendingSignupPrompt")).toBeNull();
+  });
+
   it("로그아웃하면 식별 정보를 초기화한다", async () => {
     vi.stubEnv("VITE_PUBLIC_AMPLITUDE_API_KEY", "api-key");
     const { initAnalytics, useAuthStore } = await load();
