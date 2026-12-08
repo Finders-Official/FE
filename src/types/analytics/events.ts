@@ -12,7 +12,10 @@ export type SignupPromptTriggerElement =
   | "content_card"
   | "view_more"
   | "banner"
-  | "nav_tab";
+  | "nav_tab"
+  // 아래 둘은 명세에 없는 값 — 카드 클릭과 구분하려고 추가했고 PM 확인 대기 중
+  | "like_button"
+  | "comment_button";
 
 export type SignupPromptTrigger = {
   trigger_section?: SignupPromptTriggerSection;

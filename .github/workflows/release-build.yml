@@ -46,6 +46,7 @@ jobs:
           VITE_PUBLIC_APPLE_REDIRECT_URI: ${{ secrets.VITE_PUBLIC_APPLE_REDIRECT_URI }}
           VITE_PUBLIC_PORTONE_STORE_ID: ${{ secrets.VITE_PUBLIC_PORTONE_STORE_ID }}
           VITE_PUBLIC_PORTONE_CHANNEL_KEY: ${{ secrets.VITE_PUBLIC_PORTONE_CHANNEL_KEY }}
+          VITE_PUBLIC_AMPLITUDE_API_KEY: ${{ secrets.VITE_PUBLIC_AMPLITUDE_API_KEY }}
         run: pnpm build
 
       - name: Sync Capacitor (android)
@@ -127,6 +128,7 @@ jobs:
           VITE_PUBLIC_APPLE_REDIRECT_URI: ${{ secrets.VITE_PUBLIC_APPLE_REDIRECT_URI }}
           VITE_PUBLIC_PORTONE_STORE_ID: ${{ secrets.VITE_PUBLIC_PORTONE_STORE_ID }}
           VITE_PUBLIC_PORTONE_CHANNEL_KEY: ${{ secrets.VITE_PUBLIC_PORTONE_CHANNEL_KEY }}
+          VITE_PUBLIC_AMPLITUDE_API_KEY: ${{ secrets.VITE_PUBLIC_AMPLITUDE_API_KEY }}
         run: pnpm build
 
       - name: Sync Capacitor (ios)
