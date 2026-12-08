@@ -71,6 +71,18 @@ describe("createAmplitudeProvider", () => {
     );
   });
 
+  it("IP 주소는 수집하지 않는다", () => {
+    asWeb();
+
+    createAmplitudeProvider("api-key");
+
+    expect(amplitudeMock.init).toHaveBeenCalledWith(
+      "api-key",
+      undefined,
+      expect.objectContaining({ trackingOptions: { ipAddress: false } }),
+    );
+  });
+
   it("네이티브 앱에서는 앱 버전을 조회한 뒤 초기화한다", async () => {
     asNative("android");
 

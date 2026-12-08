@@ -32,6 +32,7 @@ function init(apiKey: string, userId?: string, appVersion?: string): void {
       // 켜 두면 모든 이벤트에 쿼리스트링 포함 URL이 실린다 (OAuth code, 결제 ID, 검색어)
       pageUrlEnrichment: false,
     },
+    trackingOptions: { ipAddress: false },
     // 콘솔의 원격 설정이 위 autocapture 값을 덮어쓰지 못하게 한다
     remoteConfig: { fetchRemoteConfig: false },
     httpClient: createHttpClient(),
