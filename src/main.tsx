@@ -8,8 +8,10 @@ import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 
 import { axiosInstance } from "./lib/axiosInstance.ts";
 import { setupInterceptors } from "./lib/setUpInterceptors.ts";
+import { initAnalytics } from "./lib/analytics/init.ts";
 
 setupInterceptors(axiosInstance);
+initAnalytics();
 
 const queryClient = new QueryClient({
   defaultOptions: {

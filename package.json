@@ -26,6 +26,7 @@
     "cap:open:android": "npx cap open android"
   },
   "dependencies": {
+    "@amplitude/analytics-browser": "2.52.0",
     "@capacitor-community/apple-sign-in": "^7.1.0",
     "@capacitor-community/media": "^9.1.0",
     "@capacitor/android": "^8.4.2",
