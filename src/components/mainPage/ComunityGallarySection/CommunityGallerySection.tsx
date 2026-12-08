@@ -84,6 +84,7 @@ export default function CommunityGallerySection() {
       <SectionHeader
         title={"파인더들이 찍은 사진\n같이 보실래요?"}
         link="/photoFeed"
+        triggerSection="photo_feed"
       />
 
       <div

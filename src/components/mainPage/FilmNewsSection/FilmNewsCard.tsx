@@ -17,7 +17,13 @@ export default function FilmNewsCard({ news }: FilmNewsCardProps) {
   return (
     <Press
       as="div"
-      onClick={() => requireAuthNavigate(news.link)}
+      onClick={() =>
+        requireAuthNavigate(news.link, undefined, {
+          trigger_section: "film_news",
+          trigger_element: "content_card",
+          trigger_content_id: String(news.id),
+        })
+      }
       className="relative block h-57.5 w-full cursor-pointer overflow-hidden rounded-[0.625rem]"
     >
       {/* 배경 이미지 */}

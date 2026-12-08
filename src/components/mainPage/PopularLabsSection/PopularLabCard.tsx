@@ -24,7 +24,14 @@ export default function PopularLabCard({ lab }: PopularLabCardProps) {
   return (
     <Press
       as="div"
-      onClick={() => requireAuthNavigate(`/photolab/${lab.photoLabId}`)}
+      onClick={() =>
+        requireAuthNavigate(`/photolab/${lab.photoLabId}`, undefined, {
+          trigger_section: "popular_shop",
+          trigger_element: "content_card",
+          trigger_content_id: lab.photoLabId,
+          trigger_content_name: lab.name,
+        })
+      }
       className="relative block aspect-163/230 w-full cursor-pointer overflow-hidden rounded-[0.625rem] border border-neutral-800"
     >
       {raw ? (

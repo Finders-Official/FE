@@ -1,18 +1,28 @@
 import { ChevronLeftIcon } from "@/assets/icon";
 import { useRequireAuth } from "@/hooks/mainPage/useRequireAuth";
 import { Press } from "@/components/common/motion";
+import type { SignupPromptTriggerSection } from "@/types/analytics/events";
 
 interface SectionHeaderProps {
   title: string;
   link?: string;
+  // 비로그인으로 더보기를 눌러 로그인 모달이 뜰 때 기록할 섹션 (signup_prompt_viewed)
+  triggerSection?: SignupPromptTriggerSection;
 }
 
-export const SectionHeader = ({ title, link }: SectionHeaderProps) => {
+export const SectionHeader = ({
+  title,
+  link,
+  triggerSection,
+}: SectionHeaderProps) => {
   const { requireAuthNavigate } = useRequireAuth();
 
   const handleMoreClick = () => {
     if (link) {
-      requireAuthNavigate(link);
+      requireAuthNavigate(link, undefined, {
+        trigger_section: triggerSection,
+        trigger_element: "view_more",
+      });
     }
   };
 
