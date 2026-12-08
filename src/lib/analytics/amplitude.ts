@@ -13,10 +13,9 @@ declare global {
 // CapacitorHttp가 패치한 fetch는 ArrayBuffer 본문을 {}로 보낸다(ionic-team/capacitor#8744).
 // SDK는 2KB 이상 업로드를 gzip ArrayBuffer로 보내므로, 패치된 환경에서는 원본 fetch로 우회한다.
 function createHttpClient(): amplitude.Types.BrowserOptions["httpClient"] {
-  if (!window.CapacitorWebFetch) return undefined;
-  return {
-    send: (url, options) => (window.CapacitorWebFetch ?? fetch)(url, options),
-  };
+  const webFetch = window.CapacitorWebFetch;
+  if (!webFetch) return undefined;
+  return { send: (url, options) => webFetch(url, options) };
 }
 
 function init(apiKey: string, userId?: string, appVersion?: string): void {
@@ -30,6 +29,8 @@ function init(apiKey: string, userId?: string, appVersion?: string): void {
       pageViews: false,
       formInteractions: false,
       fileDownloads: false,
+      // 켜 두면 모든 이벤트에 쿼리스트링 포함 URL이 실린다 (OAuth code, 결제 ID, 검색어)
+      pageUrlEnrichment: false,
     },
     // 콘솔의 원격 설정이 위 autocapture 값을 덮어쓰지 못하게 한다
     remoteConfig: { fetchRemoteConfig: false },

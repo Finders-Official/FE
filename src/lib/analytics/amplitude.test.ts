@@ -64,6 +64,7 @@ describe("createAmplitudeProvider", () => {
           pageViews: false,
           formInteractions: false,
           fileDownloads: false,
+          pageUrlEnrichment: false,
         },
         remoteConfig: { fetchRemoteConfig: false },
       }),
