@@ -1,5 +1,6 @@
 import { useAuthStore } from "@/store/useAuth.store";
 import { createAmplitudeProvider } from "./amplitude";
+import { trackFirstOpen } from "./firstOpen";
 import { addProvider, identify, reset } from "./index";
 import { clearPendingSignupPrompt } from "./pendingSignupPrompt";
 
@@ -9,14 +10,15 @@ export function initAnalytics(): void {
     | string
     | undefined;
 
+  const signedInUser = useAuthStore.getState().user;
+
   if (amplitudeApiKey) {
     addProvider(
-      createAmplitudeProvider(
-        amplitudeApiKey,
-        useAuthStore.getState().user?.memberId,
-      ),
+      createAmplitudeProvider(amplitudeApiKey, signedInUser?.memberId),
     );
   }
+
+  void trackFirstOpen(Boolean(signedInUser));
 
   // 로그인·로그아웃 지점이 여러 곳이라 스토어를 한 곳에서 구독한다
   useAuthStore.subscribe((state, prev) => {

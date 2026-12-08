@@ -1,13 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const { createAmplitudeProviderMock, provider } = vi.hoisted(() => ({
-  createAmplitudeProviderMock: vi.fn(),
-  provider: { track: vi.fn(), identify: vi.fn(), reset: vi.fn() },
-}));
+const { createAmplitudeProviderMock, provider, trackFirstOpenMock } =
+  vi.hoisted(() => ({
+    trackFirstOpenMock: vi.fn(),
+    createAmplitudeProviderMock: vi.fn(),
+    provider: { track: vi.fn(), identify: vi.fn(), reset: vi.fn() },
+  }));
 
 vi.mock("./amplitude", () => ({
   createAmplitudeProvider: createAmplitudeProviderMock,
 }));
+vi.mock("./firstOpen", () => ({ trackFirstOpen: trackFirstOpenMock }));
 
 const MEMBER = { memberId: "9000000000000000001", nickname: "파인더" };
 
@@ -83,6 +86,26 @@ describe("initAnalytics", () => {
       "api-key",
       undefined,
     );
+  });
+
+  it("앱 시작 시 최초 실행 여부를 확인한다", async () => {
+    const { initAnalytics } = await load();
+
+    initAnalytics();
+
+    expect(trackFirstOpenMock).toHaveBeenCalledExactlyOnceWith(false);
+  });
+
+  it("이미 로그인된 상태로 시작하면 기존 설치로 알린다", async () => {
+    localStorage.setItem(
+      "finders-auth",
+      JSON.stringify({ state: { user: MEMBER }, version: 1 }),
+    );
+    const { initAnalytics } = await load();
+
+    initAnalytics();
+
+    expect(trackFirstOpenMock).toHaveBeenCalledExactlyOnceWith(true);
   });
 
   it("로그인하면 사용자를 식별한다", async () => {
