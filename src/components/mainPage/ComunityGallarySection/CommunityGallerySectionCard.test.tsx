@@ -27,9 +27,8 @@ const POST: CommunityPost = {
   isLiked: false,
 };
 
-const TRIGGER = {
+const CONTENT = {
   trigger_section: "photo_feed",
-  trigger_element: "content_card",
   trigger_content_id: "0QG2K3BR277D5",
   trigger_content_name: "첫 롤 현상 후기",
 };
@@ -56,21 +55,24 @@ describe("CommunityGallerySectionCard", () => {
     expect(requireAuthNavigateMock).toHaveBeenCalledWith(
       "/photoFeed/post/0QG2K3BR277D5",
       undefined,
-      TRIGGER,
+      { ...CONTENT, trigger_element: "content_card" },
     );
   });
 
-  it("좋아요 버튼도 같은 트리거 정보를 넘긴다", async () => {
+  it("좋아요 버튼은 like_button으로 구분해 넘긴다", async () => {
     const user = userEvent.setup();
     render(<CommunityGallerySectionCard post={POST} />, { wrapper });
 
     const [likeButton] = screen.getAllByRole("button");
     await user.click(likeButton);
 
-    expect(requireAuthMock).toHaveBeenCalledWith(expect.any(Function), TRIGGER);
+    expect(requireAuthMock).toHaveBeenCalledWith(expect.any(Function), {
+      ...CONTENT,
+      trigger_element: "like_button",
+    });
   });
 
-  it("댓글 버튼도 같은 트리거 정보를 넘긴다", async () => {
+  it("댓글 버튼은 comment_button으로 구분해 넘긴다", async () => {
     const user = userEvent.setup();
     render(<CommunityGallerySectionCard post={POST} />, { wrapper });
 
@@ -80,7 +82,7 @@ describe("CommunityGallerySectionCard", () => {
     expect(requireAuthNavigateMock).toHaveBeenCalledWith(
       "/photoFeed/post/0QG2K3BR277D5",
       { state: { openCommentSheet: true } },
-      TRIGGER,
+      { ...CONTENT, trigger_element: "comment_button" },
     );
   });
 });
