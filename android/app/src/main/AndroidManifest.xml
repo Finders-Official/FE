@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <application
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
@@ -53,6 +54,19 @@
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_channel_id"
             android:value="finders_default" />
+
+        <!-- Firebase Analytics. 개인정보처리방침 반영 전까지 모든 빌드에서 수집하지 않는다.
+             나중에 켜도 꺼져 있던 동안의 first_open은 복구되지 않는다. -->
+        <meta-data
+            android:name="firebase_analytics_collection_deactivated"
+            android:value="true" />
+        <!-- 화면이 Activity 하나라 자동 화면 기록은 의미가 없다. 화면은 JS에서 직접 보낸다. -->
+        <meta-data
+            android:name="google_analytics_automatic_screen_reporting_enabled"
+            android:value="false" />
+        <meta-data
+            android:name="google_analytics_adid_collection_enabled"
+            android:value="false" />
     </application>
 
     <!-- Permissions -->
@@ -62,4 +76,8 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <!-- Android 13(API 33)+ 알림 표시를 위한 런타임 권한 (FCM 푸시) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- firebase-analytics가 병합해 넣는 광고 ID·광고 기여 권한. 광고 측정을 하지 않으므로 뺀다 -->
+    <uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_ADSERVICES_AD_ID" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_ADSERVICES_ATTRIBUTION" tools:node="remove" />
 </manifest>
