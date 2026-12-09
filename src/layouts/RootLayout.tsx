@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate, Outlet } from "react-router";
+import { useLocation, useNavigate, Outlet } from "react-router";
 import { App } from "@capacitor/app";
 import { Capacitor } from "@capacitor/core";
 import { useQueryClient } from "@tanstack/react-query";
@@ -9,6 +9,7 @@ import { useNewPostState } from "@/store/useNewPostState.store";
 import { useAuthStore } from "@/store/useAuth.store";
 import { usePushNotifications } from "@/hooks/notifications";
 import { setOnSessionExpired } from "@/lib/setUpInterceptors";
+import { trackScreenView } from "@/lib/analytics/screen";
 
 // 이탈 시 입력값이 날아가는 가입 단계. /auth/terms는 메인에서 push로 들어오는
 // 약관 열람 페이지라 제외(뒤로가기가 원래 화면으로 돌아가야 한다).
@@ -16,6 +17,7 @@ const SIGNUP_PATHS = ["/auth/agreement", "/auth/onboarding"];
 
 export default function RootLayout() {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const queryClient = useQueryClient();
   const user = useAuthStore((s) => s.user);
   const [isExitDialogOpen, setIsExitDialogOpen] = useState(false);
@@ -23,6 +25,10 @@ export default function RootLayout() {
   // 로그인 상태일 때만 푸시 토큰 등록/리스너 활성화
   // (로그인 순간뿐 아니라 이미 로그인된 세션으로 앱을 재실행한 경우도 커버)
   usePushNotifications(!!user, navigate);
+
+  useEffect(() => {
+    trackScreenView(pathname);
+  }, [pathname]);
 
   // 토큰 재발급 실패 등으로 세션이 끊기면 인터셉터가 알려준다.
   // 여기서 정리하지 않으면 토큰만 사라진 채 앱은 계속 로그인 상태로 보인다
