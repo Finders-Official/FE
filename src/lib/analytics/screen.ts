@@ -26,17 +26,24 @@ const SCREEN_RULES: ReadonlyArray<readonly [RegExp, ScreenName]> = [
   [/^\/auth\//, "auth"],
 ];
 
+// 라우터가 대소문자와 끝의 슬래시를 구분하지 않으므로 맞춘다
+function normalize(pathname: string): string {
+  return pathname.toLowerCase().replace(/(.)\/+$/, "$1");
+}
+
 export function getScreenName(pathname: string): ScreenName | null {
-  // 라우터가 대소문자와 끝의 슬래시를 구분하지 않으므로 맞춘다
-  const path = pathname.toLowerCase().replace(/(.)\/+$/, "$1");
+  const path = normalize(pathname);
   return SCREEN_RULES.find(([pattern]) => pattern.test(path))?.[1] ?? null;
 }
 
 let lastScreen: ScreenName | null = null;
 
 // 메뉴가 바뀔 때만 screen_view를 남긴다. 웹은 아직 GA4를 연결하지 않았다.
-export function trackScreenView(pathname: string): void {
+export function trackScreenView(pathname: string, isSignedIn: boolean): void {
   if (!Capacitor.isNativePlatform()) return;
+
+  // 로그인 상태로 앱을 켜면 /auth/login을 거쳐 홈으로 가므로 그때는 기록하지 않는다
+  if (isSignedIn && normalize(pathname) === "/auth/login") return;
 
   const screenName = getScreenName(pathname);
   if (!screenName || screenName === lastScreen) return;

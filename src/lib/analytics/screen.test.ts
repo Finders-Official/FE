@@ -67,7 +67,7 @@ describe("trackScreenView", () => {
   it("메뉴 이름으로 화면을 기록한다", async () => {
     const { trackScreenView } = await load();
 
-    trackScreenView("/photolab/123");
+    trackScreenView("/photolab/123", false);
 
     expect(firebaseMock.setCurrentScreen).toHaveBeenCalledExactlyOnceWith({
       screenName: "photo_lab",
@@ -77,8 +77,8 @@ describe("trackScreenView", () => {
   it("같은 메뉴 안에서 이동하면 다시 기록하지 않는다", async () => {
     const { trackScreenView } = await load();
 
-    trackScreenView("/photolab");
-    trackScreenView("/photolab/123");
+    trackScreenView("/photolab", false);
+    trackScreenView("/photolab/123", false);
 
     expect(firebaseMock.setCurrentScreen).toHaveBeenCalledOnce();
   });
@@ -86,9 +86,9 @@ describe("trackScreenView", () => {
   it("다른 메뉴로 갔다가 돌아오면 다시 기록한다", async () => {
     const { trackScreenView } = await load();
 
-    trackScreenView("/photolab");
-    trackScreenView("/mainpage");
-    trackScreenView("/photolab");
+    trackScreenView("/photolab", false);
+    trackScreenView("/mainpage", false);
+    trackScreenView("/photolab", false);
 
     expect(firebaseMock.setCurrentScreen).toHaveBeenCalledTimes(3);
   });
@@ -96,16 +96,49 @@ describe("trackScreenView", () => {
   it("메뉴에 속하지 않는 경로는 기록하지 않는다", async () => {
     const { trackScreenView } = await load();
 
-    trackScreenView("/demo-day");
+    trackScreenView("/demo-day", false);
 
     expect(firebaseMock.setCurrentScreen).not.toHaveBeenCalled();
+  });
+
+  it("로그인 상태에서는 로그인 화면을 기록하지 않는다 (앱 시작 시 거쳐 가는 화면)", async () => {
+    const { trackScreenView } = await load();
+
+    trackScreenView("/auth/login", true);
+    trackScreenView("/mainpage", true);
+
+    expect(firebaseMock.setCurrentScreen).toHaveBeenCalledExactlyOnceWith({
+      screenName: "home",
+    });
+  });
+
+  it("로그아웃으로 로그인 상태가 풀리면 로그인 화면을 기록한다", async () => {
+    const { trackScreenView } = await load();
+    trackScreenView("/mypage", true);
+    trackScreenView("/auth/login", true);
+
+    trackScreenView("/auth/login", false);
+
+    expect(firebaseMock.setCurrentScreen).toHaveBeenLastCalledWith({
+      screenName: "auth",
+    });
+  });
+
+  it("가입 단계는 로그인 상태와 관계없이 기록한다", async () => {
+    const { trackScreenView } = await load();
+
+    trackScreenView("/auth/terms", true);
+
+    expect(firebaseMock.setCurrentScreen).toHaveBeenCalledExactlyOnceWith({
+      screenName: "auth",
+    });
   });
 
   it("웹에서는 기록하지 않는다", async () => {
     capacitorMock.isNativePlatform.mockReturnValue(false);
     const { trackScreenView } = await load();
 
-    trackScreenView("/mainpage");
+    trackScreenView("/mainpage", false);
 
     expect(firebaseMock.setCurrentScreen).not.toHaveBeenCalled();
   });
@@ -115,7 +148,7 @@ describe("trackScreenView", () => {
     firebaseMock.setCurrentScreen.mockRejectedValue(new Error("native"));
     const { trackScreenView } = await load();
 
-    expect(() => trackScreenView("/mainpage")).not.toThrow();
+    expect(() => trackScreenView("/mainpage", false)).not.toThrow();
     await vi.waitFor(() => expect(console.error).toHaveBeenCalled());
   });
 });

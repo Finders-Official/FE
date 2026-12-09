@@ -20,15 +20,17 @@ export default function RootLayout() {
   const { pathname } = useLocation();
   const queryClient = useQueryClient();
   const user = useAuthStore((s) => s.user);
+  const isSignedIn = !!user;
   const [isExitDialogOpen, setIsExitDialogOpen] = useState(false);
 
   // 로그인 상태일 때만 푸시 토큰 등록/리스너 활성화
   // (로그인 순간뿐 아니라 이미 로그인된 세션으로 앱을 재실행한 경우도 커버)
   usePushNotifications(!!user, navigate);
 
+  // 로그아웃 직후처럼 경로는 그대로인 채 로그인 상태만 바뀌어도 다시 판단한다
   useEffect(() => {
-    trackScreenView(pathname);
-  }, [pathname]);
+    trackScreenView(pathname, isSignedIn);
+  }, [pathname, isSignedIn]);
 
   // 토큰 재발급 실패 등으로 세션이 끊기면 인터셉터가 알려준다.
   // 여기서 정리하지 않으면 토큰만 사라진 채 앱은 계속 로그인 상태로 보인다
