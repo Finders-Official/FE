@@ -60,7 +60,12 @@ export function createAmplitudeProvider(
     track: (name, props) => {
       amplitude.track(name, { ...props, app_platform: appPlatform });
     },
-    identify: (id) => amplitude.setUserId(id),
+    // 기기 ID를 새로 받은 뒤 식별한다. 같은 기기 ID로 회원 번호가 실리면
+    // Amplitude가 비회원 시절 기록을 그 회원에게 이어 붙이기 때문이다.
+    identify: (id) => {
+      amplitude.reset();
+      amplitude.setUserId(id);
+    },
     reset: () => amplitude.reset(),
   };
 }

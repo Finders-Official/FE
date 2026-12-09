@@ -150,14 +150,25 @@ describe("createAmplitudeProvider", () => {
     });
   });
 
-  it("identify는 사용자 ID를 설정하고 reset은 식별 정보를 초기화한다", () => {
+  it("identify는 기기 ID를 새로 받은 뒤 사용자 ID를 설정해 비회원 기록과 잇지 않는다", () => {
     asWeb();
     const provider = createAmplitudeProvider("api-key");
 
     provider.identify("9000000000000000001");
+
+    expect(amplitudeMock.reset).toHaveBeenCalledOnce();
+    expect(amplitudeMock.setUserId).toHaveBeenCalledWith("9000000000000000001");
+    expect(amplitudeMock.reset.mock.invocationCallOrder[0]).toBeLessThan(
+      amplitudeMock.setUserId.mock.invocationCallOrder[0],
+    );
+  });
+
+  it("reset은 식별 정보를 초기화한다", () => {
+    asWeb();
+    const provider = createAmplitudeProvider("api-key");
+
     provider.reset();
 
-    expect(amplitudeMock.setUserId).toHaveBeenCalledWith("9000000000000000001");
     expect(amplitudeMock.reset).toHaveBeenCalledOnce();
   });
 });
