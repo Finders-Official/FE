@@ -83,7 +83,7 @@ jobs:
           chmod +x gradlew
           VERSION_CODE=$((VERSION_CODE_BASE + GITHUB_RUN_NUMBER))
           echo "versionCode: $VERSION_CODE"
-          ./gradlew bundleRelease --no-daemon -PversionCode=$VERSION_CODE
+          ./gradlew bundleRelease --no-daemon -PversionCode=$VERSION_CODE -PenableAnalytics=true
 
       - name: Upload AAB artifact
         uses: actions/upload-artifact@v4
@@ -141,6 +141,10 @@ jobs:
           IOS_GOOGLE_SERVICE_INFO_PLIST_BASE64: ${{ secrets.IOS_GOOGLE_SERVICE_INFO_PLIST_BASE64 }}
         run: |
           echo "$IOS_GOOGLE_SERVICE_INFO_PLIST_BASE64" | base64 -d -o ios/App/App/GoogleService-Info.plist
+
+      # Info.plist 기본값은 수집 꺼짐(로컬·디버그 빌드 보호). 스토어 빌드에서만 켠다
+      - name: Enable Firebase Analytics collection
+        run: /usr/libexec/PlistBuddy -c "Set :FIREBASE_ANALYTICS_COLLECTION_DEACTIVATED false" ios/App/App/Info.plist
 
       - name: Import signing certificate & provisioning profile
         env:

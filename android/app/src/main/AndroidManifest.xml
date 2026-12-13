@@ -55,11 +55,11 @@
             android:name="com.google.firebase.messaging.default_notification_channel_id"
             android:value="finders_default" />
 
-        <!-- Firebase Analytics. 개인정보처리방침 반영 전까지 모든 빌드에서 수집하지 않는다.
-             나중에 켜도 꺼져 있던 동안의 first_open은 복구되지 않는다. -->
+        <!-- Firebase Analytics. 수집은 CI 스토어 빌드에서만 켠다(app/build.gradle의 manifestPlaceholders).
+             로컬·QA 빌드는 꺼져 있어 운영 데이터에 섞이지 않는다. -->
         <meta-data
             android:name="firebase_analytics_collection_deactivated"
-            android:value="true" />
+            android:value="${analyticsCollectionDeactivated}" />
         <!-- 화면이 Activity 하나라 자동 화면 기록은 의미가 없다. 화면은 JS에서 직접 보낸다. -->
         <meta-data
             android:name="google_analytics_automatic_screen_reporting_enabled"
