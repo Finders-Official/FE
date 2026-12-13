@@ -3,12 +3,15 @@ import { useLocation, useNavigate } from "react-router";
 import { Header } from "@/components/common";
 import { TermsAccordionRow } from "@/components/auth";
 import { AGREEMENT_TERMS } from "@/constants/auth/agreementTerms";
+import { PRIVACY_POLICY } from "@/constants/auth/privacyPolicy";
 
 type ExpandMap = Record<string, boolean>;
 
-// 약관 보기: 기본적으로 모두 펼친 상태
+// 약관 보기: 동의 항목 + 개인정보처리방침. 기본적으로 모두 펼친 상태
+const VIEW_TERMS = [...AGREEMENT_TERMS, PRIVACY_POLICY];
+
 const createExpandedMap = (): ExpandMap =>
-  Object.fromEntries(AGREEMENT_TERMS.map((t) => [t.id, true]));
+  Object.fromEntries(VIEW_TERMS.map((t) => [t.id, true]));
 
 export function TermsPage() {
   const navigate = useNavigate();
@@ -37,7 +40,7 @@ export function TermsPage() {
       <Header title="약관 동의" showBack onBack={() => navigate(-1)} />
 
       <div className="flex flex-col py-3">
-        {AGREEMENT_TERMS.map((term) => (
+        {VIEW_TERMS.map((term) => (
           <TermsAccordionRow
             key={term.id}
             id={term.id}
