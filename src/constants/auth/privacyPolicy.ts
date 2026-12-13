@@ -88,5 +88,8 @@ export const PRIVACY_POLICY = {
     {
       text: "이용자는 서비스 내 1:1 문의를 통해 개인정보의 열람, 정정, 삭제 및 처리정지를 요청할 수 있으며, 파인더스는 관련 법령에 따라 해당 요청을 처리합니다.",
     },
+    {
+      text: "시행일: 2026년 12월 15일",
+    },
   ] satisfies AgreementGroup[],
 };
