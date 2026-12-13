@@ -30,7 +30,6 @@ const POST: CommunityPost = {
 const CONTENT = {
   trigger_section: "photo_feed",
   trigger_content_id: "0QG2K3BR277D5",
-  trigger_content_name: "첫 롤 현상 후기",
 };
 
 function wrapper({ children }: { children: ReactNode }) {

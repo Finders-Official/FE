@@ -51,7 +51,6 @@ describe("PopularLabCard", () => {
         trigger_section: "popular_shop",
         trigger_element: "content_card",
         trigger_content_id: "0QG2K3BR277D5",
-        trigger_content_name: "가로다랩",
       },
     );
   });

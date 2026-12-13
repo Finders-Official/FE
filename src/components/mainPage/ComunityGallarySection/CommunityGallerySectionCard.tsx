@@ -83,7 +83,6 @@ export default function CommunityGallerySectionCard({
     trigger_section: "photo_feed",
     trigger_element: element,
     trigger_content_id: post.postId,
-    trigger_content_name: post.title,
   });
 
   const handleCardClick = () => {
