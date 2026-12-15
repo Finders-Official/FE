@@ -59,13 +59,21 @@ export const TabBar = () => {
     return pathname.startsWith(tab.to);
   };
 
-  const onClickTab = (to: string) => {
-    requireAuthNavigate(to);
+  const onClickTab = (to: string, label: string) => {
+    requireAuthNavigate(to, undefined, {
+      trigger_section: "bottom_navigation",
+      trigger_element: "nav_tab",
+      trigger_content_name: label,
+    });
   };
 
   const handleRestoreClick = () => {
     if (!isAuthed) {
-      requireAuth(() => fileInputRef.current?.click());
+      requireAuth(() => fileInputRef.current?.click(), {
+        trigger_section: "bottom_navigation",
+        trigger_element: "nav_tab",
+        trigger_content_name: "AI 사진복원",
+      });
       return;
     }
     fileInputRef.current?.click();
@@ -103,7 +111,7 @@ export const TabBar = () => {
             <Press
               key={tab.to}
               type="button"
-              onClick={() => onClickTab(tab.to)}
+              onClick={() => onClickTab(tab.to, tab.label)}
               className={[
                 "flex flex-col items-center justify-center gap-1.5",
                 isActive ? "text-orange-500" : "text-neutral-300",
@@ -139,7 +147,7 @@ export const TabBar = () => {
             <Press
               key={tab.to}
               type="button"
-              onClick={() => onClickTab(tab.to)}
+              onClick={() => onClickTab(tab.to, tab.label)}
               className={[
                 "flex flex-col items-center justify-center gap-1.5",
                 isActive ? "text-orange-500" : "text-neutral-300",

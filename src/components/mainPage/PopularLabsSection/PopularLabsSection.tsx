@@ -45,7 +45,11 @@ export default function PopularLabsSection() {
   if (isLoading) {
     return (
       <section className="flex flex-col gap-4 py-6">
-        <SectionHeader title="이번주 인기있는 현상소" link="/photolab" />
+        <SectionHeader
+          title="이번주 인기있는 현상소"
+          link="/photolab"
+          triggerSection="popular_shop"
+        />
         <div className="grid grid-cols-2 gap-4">
           {Array.from({ length: 4 }).map((_, i) => (
             <div
@@ -63,7 +67,11 @@ export default function PopularLabsSection() {
 
   return (
     <section className="flex flex-col gap-4 py-6">
-      <SectionHeader title="이번주 인기있는 현상소" link="/photolab" />
+      <SectionHeader
+        title="이번주 인기있는 현상소"
+        link="/photolab"
+        triggerSection="popular_shop"
+      />
 
       <div className="relative w-full">
         {/* 가로 스크롤 컨테이너 */}

@@ -23,6 +23,7 @@ import { tokenStorage } from "@/utils/tokenStorage";
 import { consumeRedirectAfterLogin } from "../demoDay/redirectAfterLogin";
 import { SplashScreen } from "@capacitor/splash-screen"; // 앱 초기 스플래시 제어용
 import { me } from "@/apis/member";
+import { track } from "@/lib/analytics";
 
 const WELCOME_NONCE_SHOWN_KEY = "finders:welcomeNonceShown";
 const WELCOME_ONCE_FALLBACK_KEY = "finders:welcomeOnceShown";
@@ -333,6 +334,7 @@ export function LoginPage() {
             <Press
               as={Link}
               to="/mainpage"
+              onClick={() => track("guest_browse_clicked")}
               className="mt-3 flex flex-col text-center text-sm font-medium text-neutral-200 underline underline-offset-2"
             >
               로그인 없이 둘러보기

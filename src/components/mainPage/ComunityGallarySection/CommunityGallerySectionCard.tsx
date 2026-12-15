@@ -7,6 +7,10 @@ import {
 } from "@/apis/mainPage/mainPage.api";
 import { useRequireAuth } from "@/hooks/mainPage/useRequireAuth";
 import { IconSwap, NumberPopIn, Press } from "@/components/common";
+import type {
+  SignupPromptTrigger,
+  SignupPromptTriggerElement,
+} from "@/types/analytics/events";
 
 interface CommunityGallerySectionCardProps {
   post: CommunityPost;
@@ -72,8 +76,21 @@ export default function CommunityGallerySectionCard({
     },
   });
 
+  // 카드·좋아요·댓글 중 무엇을 눌러 로그인 모달이 떴는지 구분한다
+  const signupPromptTrigger = (
+    element: SignupPromptTriggerElement,
+  ): SignupPromptTrigger => ({
+    trigger_section: "photo_feed",
+    trigger_element: element,
+    trigger_content_id: post.postId,
+  });
+
   const handleCardClick = () => {
-    requireAuthNavigate(`/photoFeed/post/${post.postId}`);
+    requireAuthNavigate(
+      `/photoFeed/post/${post.postId}`,
+      undefined,
+      signupPromptTrigger("content_card"),
+    );
   };
 
   const handleLikeClick = (e: React.MouseEvent) => {
@@ -86,14 +103,16 @@ export default function CommunityGallerySectionCard({
         postId: post.postId,
         nextLiked: !post.isLiked,
       });
-    });
+    }, signupPromptTrigger("like_button"));
   };
 
   const handleCommentClick = (e: React.MouseEvent) => {
     e.stopPropagation();
-    requireAuthNavigate(`/photoFeed/post/${post.postId}`, {
-      state: { openCommentSheet: true },
-    });
+    requireAuthNavigate(
+      `/photoFeed/post/${post.postId}`,
+      { state: { openCommentSheet: true } },
+      signupPromptTrigger("comment_button"),
+    );
   };
 
   return (

@@ -18,6 +18,8 @@ android {
         versionCode project.hasProperty('versionCode') ? (project.property('versionCode') as Integer) : 16
         versionName "1.1.7"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        // Firebase Analytics 수집은 CI 스토어 빌드(-PenableAnalytics=true)에서만 켠다. 로컬·QA 빌드는 꺼진 채로 둔다
+        manifestPlaceholders = [analyticsCollectionDeactivated: project.findProperty('enableAnalytics') == 'true' ? 'false' : 'true']
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
              // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61

@@ -21,7 +21,7 @@ export default function Footer() {
 
         <div className="flex gap-3 text-xs leading-[1.26] font-semibold tracking-[-0.24px] text-neutral-300">
           <Link to="/auth/terms#service">이용약관</Link>
-          <Link to="/auth/terms#privacy">개인정보처리방침</Link>
+          <Link to="/auth/terms#privacy-policy">개인정보처리방침</Link>
         </div>
 
         <dl className="flex flex-col gap-1 text-xs leading-[1.26] tracking-[-0.24px] text-neutral-500">

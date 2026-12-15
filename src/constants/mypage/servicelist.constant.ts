@@ -8,5 +8,6 @@ export const managelist: OptionLinkItem[] = [
 export const servicelist: OptionLinkItem[] = [
   { to: "/mypage/notice", text: "공지사항" },
   { to: "/auth/terms#service", text: "이용 약관" },
+  { to: "/auth/terms#privacy-policy", text: "개인정보처리방침" },
   { to: "/mypage/inquiry", text: "1:1 문의 게시판" },
 ];

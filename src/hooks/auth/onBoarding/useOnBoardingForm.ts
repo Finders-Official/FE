@@ -12,6 +12,8 @@ import {
 import { PHONE_ALREADY_REGISTERED_CODE } from "@/constants/member/phone.constant";
 import { tokenStorage } from "@/utils/tokenStorage";
 import { commitPendingSignupProvider } from "@/utils/auth/recentLoginProvider";
+import { track } from "@/lib/analytics";
+import { consumePendingSignupPrompt } from "@/lib/analytics/pendingSignupPrompt";
 import { useSocialSignup } from "./useSignUp";
 import { useAuthStore } from "@/store/useAuth.store";
 
@@ -238,10 +240,18 @@ export function useOnBoardingForm(options?: Options) {
         accessToken: res.data.accessToken,
         signupToken: null,
       });
+      // setUser가 보관값을 지우므로(initAnalytics 구독) 먼저 꺼낸다
+      const signupPrompt = consumePendingSignupPrompt();
       setUser({
         memberId: res.data.member.memberId,
         nickname: res.data.member.nickname,
       });
+      track(
+        "sign_up_completed",
+        signupPrompt
+          ? { signup_source: "signup_prompt", ...signupPrompt }
+          : { signup_source: "initial_screen" },
+      );
       navigate(`/auth/login?welcome=1&nonce=${crypto.randomUUID()}`, {
         replace: true,
       });

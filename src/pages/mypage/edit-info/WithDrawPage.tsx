@@ -8,6 +8,7 @@ import {
   type WithdrawBlockMessage,
 } from "@/constants/mypage/withdrawErrorMessage.constant";
 import { useWithDrawMe } from "@/hooks/member";
+import { useAuthStore } from "@/store/useAuth.store";
 import type { ApiResponse } from "@/types/common/apiResponse";
 import { tokenStorage } from "@/utils/tokenStorage";
 import { useQueryClient } from "@tanstack/react-query";
@@ -28,6 +29,7 @@ type BlockDialogState = {
 export function WithDrawPage() {
   const navigate = useNavigate();
   const qc = useQueryClient();
+  const clearUser = useAuthStore((s) => s.clearUser);
 
   // 체크박스 동의 상태
   const [agreed, setAgreed] = useState(false);
@@ -49,6 +51,11 @@ export function WithDrawPage() {
       tokenStorage.clear();
       qc.clear();
       navigate("/auth/login", { replace: true });
+
+      // 로그아웃과 같은 순서: 화면 이동이 끝난 뒤 유저 상태를 지운다
+      setTimeout(() => {
+        clearUser();
+      }, 100);
     },
     onError: (e) => {
       const code = getApiResponseCode(e);
